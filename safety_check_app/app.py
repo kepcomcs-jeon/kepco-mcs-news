@@ -1,4 +1,4 @@
-"""한전MCS 전국 지점 통합 AI 위험성평가 & 작업승인(PTW) 플랫폼."""
+"""한전MCS 전국 사업소 통합 AI 위험성평가 & 작업승인(PTW) 플랫폼."""
 
 from __future__ import annotations
 
@@ -290,14 +290,14 @@ def analyze_initial_hazards(
 첨부된 작업 전 현장 사진을 정밀 분석하여 유해·위험요인(최대 5개)과 핵심 TBM(작업 전 안전점검회의) 전달사항 3~4가지를 도출하세요.
 
 [현장 정보]
-- 지점명: {branch_name}
+- 사업소명: {branch_name}
 - 현장명: {zone_code}
 - 공종(작업): {work_type}
 
 [현장 제약 조건 - 타인 재산 불간섭 원칙 (필수 준수)]
-- 작업자는 고객 사유지·외부 설비를 방문 점검하는 한전MCS 직원입니다.
-- 고객 소유의 적치물(장작, 잡자재, 화분, 차량 등)이나 타인 소유의 노후 건축물·처마·담장 등을 작업자가 임의로 치우거나 철거·보수하라는 대책은 제시하지 마세요.
-- 타인 재산·구조물과 관련된 위험요인은 반드시 작업자가 현장에서 즉시 통제 가능한 관리적 대책과 보호구 착용 대책(예: 턱끈 체결 안전모 필착, 절연장갑 착용, 안전거리 확보, 적치물 우회 동선 확보, 노출 설비 접촉 금지 및 한전 지사 보고 등) 중심으로 감소대책을 작성하세요.
+- 근로자는 고객 사유지·외부 설비를 방문 점검하는 한전MCS 직원입니다.
+- 고객 소유의 적치물(장작, 잡자재, 화분, 차량 등)이나 타인 소유의 노후 건축물·처마·담장 등을 근로자가 임의로 치우거나 철거·보수하라는 대책은 제시하지 마세요.
+- 타인 재산·구조물과 관련된 위험요인은 반드시 근로자가 현장에서 즉시 통제 가능한 관리적 대책과 보호구 착용 대책(예: 턱끈 체결 안전모 필착, 절연장갑 착용, 안전거리 확보, 적치물 우회 동선 확보, 노출 설비 접촉 금지 및 한전 지사 보고 등) 중심으로 감소대책을 작성하세요.
 
 [출력 JSON 스키마 - 반드시 유효한 JSON만 출력]
 {{
@@ -309,7 +309,7 @@ def analyze_initial_hazards(
       "current_measure": "사진상 확인되는 현재 조치 상태 (예: 일반 작업복 및 작업 장갑 착용 상태, 육안 주의에 의존 등)",
       "frequency": 3,
       "severity": 4,
-      "countermeasure": "타인 재산을 훼손·이동하지 않고 작업자가 즉시 실행 가능한 구체적 감소대책",
+      "countermeasure": "타인 재산을 훼손·이동하지 않고 근로자가 즉시 실행 가능한 구체적 감소대책",
       "x_pct": 50,
       "y_pct": 50
     }}
@@ -396,7 +396,7 @@ def build_non_photo_verification(
         overall_comment = "허용 가능 수준(하 등급)만 존재하여 기본 안전수칙 준수 및 TBM 확인으로 즉시 작업승인 가능"
     else:
         mode_label = "타인 재산·시설물 제거 불가에 따른 대체 안전조치 확정"
-        overall_comment = "고객 소유물·외부 구조물로 물리적 제거가 불가하여 작업자 보호구·우회 접근 등 대체 안전조치로 승인 통과"
+        overall_comment = "고객 소유물·외부 구조물로 물리적 제거가 불가하여 근로자 보호구·우회 접근 등 대체 안전조치로 승인 통과"
 
     return {
         "passed": True,
@@ -443,8 +443,8 @@ def verify_before_after_images(
 아래 확정된 위험요인 및 필수 감소대책 목록을 기준으로, 두 번째 사진에서 실제로 안전조치가 완료되었는지 대조 판정하세요.
 
 [현장 검증 원칙 - 타인 재산 불간섭 기준 (필수 준수)]
-- 작업자는 고객 사유지·외부 현장을 방문 중이므로, 타인 소유의 적치물·노후 건축물·처마·외부 설비가 배경에 그대로 남아 있더라도 물리적 철거·이동을 요구하지 마세요.
-- 개선 후 사진에서 작업자가 보호구(턱끈 체결 안전모, 절연장갑 등)를 착용했거나, 위험 구역에서 안전거리를 확보·우회 접근 위치로 이동하는 등 감소대책에 명시된 작업자 통제 가능 조치가 확인되면 해소(resolved: true)로 판정하세요.
+- 근로자는 고객 사유지·외부 현장을 방문 중이므로, 타인 소유의 적치물·노후 건축물·처마·외부 설비가 배경에 그대로 남아 있더라도 물리적 철거·이동을 요구하지 마세요.
+- 개선 후 사진에서 근로자자가 보호구(턱끈 체결 안전모, 절연장갑 등)를 착용했거나, 위험 구역에서 안전거리를 확보·우회 접근 위치로 이동하는 등 감소대책에 명시된 근로자 통제 가능 조치가 확인되면 해소(resolved: true)로 판정하세요.
 
 [검증 대상 목록]
 {json.dumps(hazard_summary, ensure_ascii=False)}
@@ -540,7 +540,7 @@ def verify_before_after_images(
 
 
 def render_hazard_cards(hazards: list[dict[str, Any]]) -> None:
-    """현장 작업자가 즉시 보고 조치할 수 있도록 유해·위험요인 및 필수 감소대책을 카드 UI로 표시."""
+    """현장 근로자가 즉시 보고 조치할 수 있도록 유해·위험요인 및 필수 감소대책을 카드 UI로 표시."""
     st.markdown("#### 🚨 AI 판독 결과 및 필수 감소대책 (현장 조치 가이드)")
     active = [h for h in hazards if not h.get("excluded", False)]
     if not active:
@@ -599,7 +599,7 @@ def _get_fallback_after_img(rec: dict[str, Any], before_marked: Image.Image | No
 
 
 # ==========================================
-# 법정 '현장 위험성 평가표' DOCX 생성 유틸리티
+# 법정 '현장 위험성평가표' DOCX 생성 유틸리티
 # ==========================================
 def _set_font(run, size: float = 9.0, bold: bool = False, color: tuple[int, int, int] | None = None) -> None:
     run.font.name = "맑은 고딕"
@@ -710,7 +710,7 @@ def build_legal_ptw_docx(
     sig_png_bytes: bytes | None = None,
     eval_dt: datetime.datetime | None = None,
 ) -> bytes:
-    """고용노동부고시 제2024-76호 기준 '현장 위험성 평가표' + PTW 이행 검증 워드 문서 생성."""
+    """고용노동부고시 제2024-76호 기준 '현장 위험성평가표' + PTW 이행 검증 워드 문서 생성."""
     doc = Document()
     for sec in doc.sections:
         sec.page_width = Cm(21.0)
@@ -751,7 +751,7 @@ def build_legal_ptw_docx(
     p_title = doc.add_paragraph()
     p_title.alignment = WD_ALIGN_PARAGRAPH.CENTER
     p_title.paragraph_format.space_after = Pt(2)
-    _set_font(p_title.add_run("현장 위험성 평가표"), size=17, bold=True, color=(15, 44, 89))
+    _set_font(p_title.add_run("현장 위험성평가표"), size=17, bold=True, color=(15, 44, 89))
 
     p_sub = doc.add_paragraph()
     p_sub.alignment = WD_ALIGN_PARAGRAPH.CENTER
@@ -767,7 +767,7 @@ def build_legal_ptw_docx(
     meta_tbl.alignment = WD_TABLE_ALIGNMENT.CENTER
     _set_table_borders(meta_tbl)
 
-    branch_display = f"[{branch_name}]" if branch_name else "[          지점]"
+    branch_display = f"[{branch_name}]" if branch_name else "[          사업소]"
     photo_method = "현장점검·사진 2장(전·후)" if after_img is not None else "현장점검·사진 1장"
 
     meta_rows = [
@@ -792,8 +792,8 @@ def build_legal_ptw_docx(
                 _append_sig_image(p_sig, sig_png_bytes, width_cm=1.5)
     _set_col_widths(meta_tbl, [2.8, 6.2, 2.8, 6.2])
 
-    # ---- 1. 사업장 위험성 평가 절차 ----
-    _add_doc_heading(doc, "1. 사업장 위험성 평가 절차")
+    # ---- 1. 사업장 위험성평가 절차 ----
+    _add_doc_heading(doc, "1. 사업장 위험성평가 절차")
     proc_tbl = doc.add_table(rows=7, cols=3)
     proc_tbl.alignment = WD_TABLE_ALIGNMENT.CENTER
     _set_table_borders(proc_tbl)
@@ -818,7 +818,7 @@ def build_legal_ptw_docx(
     _add_doc_note(
         doc,
         "※ 평가 책임자는 제10조의 사업장 순회점검을 통해 유해·위험요인을 발굴, 제11조의 위험성 결정 및 "
-        "제12조의 위험성 감소대책을 수립·실행 할 것.(사업장 위험성 평가에 관한 지침 제15조 제4항)",
+        "제12조의 위험성 감소대책을 수립·실행 할 것.(사업장 위험성평가에 관한 지침 제15조 제4항)",
     )
 
     # ---- 2. 법적 의무 ----
@@ -857,7 +857,7 @@ def build_legal_ptw_docx(
         _write_cell(std_tbl.cell(0, c_idx), head, bold=True, align=WD_ALIGN_PARAGRAPH.CENTER, bg="EEF2F7")
 
     std_rows = [
-        ("상", "사망 또는 영구 장애를 초래할 수 있는 고위험 요인이 존재하거나, 다수의 위험에 동시 노출되어 즉시 작업 중단이 필요한 상태", "허용 불가", "즉시 작업을 중지하고 위험 요인 제거 및 현장 안전조치(보호구 완비, 통로 확보 등) 후 재작업", "FEE4E2", (180, 35, 24)),
+        ("상", "사망 또는 영구 장애를 초래할 수 있는 고위험 요인이 존재하거나, 다수의 위험에 동시 노출되어 즉시 작업 중단이 필요한 상태", "허용 불가", "즉시 작업을 중지하고 위험요인 제거 및 현장 안전조치(보호구 완비, 통로 확보 등) 후 재작업", "FEE4E2", (180, 35, 24)),
         ("중", "휴업을 수반하는 부상(골절, 감전, 열상 등)이 발생할 가능성이 높은 유해·위험요인이 존재하는 상태", "허용 불가", "작업 전 안전보호구 착용 및 환경 개선(장애물 정리, 안전거리 유지 등) 후 작업 실시", "FEF0C7", (181, 71, 8)),
         ("하", "경미한 부상(찰과상, 단순 타박상 등) 발생 가능성이 있으나 통상적인 주의로 예방 가능한 상태", "허용 가능", "기본 안전수칙 준수 및 상시 주의력 유지", "D1FADF", (2, 122, 72)),
     ]
@@ -889,7 +889,7 @@ def build_legal_ptw_docx(
 
     # ---- 4. AI 판독 ----
     _add_doc_heading(doc, "4. AI 판독")
-    _add_doc_note(doc, "※ 사진에 표시된 원과 번호는 아래 '위험성 평가표'의 번호와 일치합니다.")
+    _add_doc_note(doc, "※ 사진에 표시된 원과 번호는 아래 '위험성평가표'의 번호와 일치합니다.")
     if before_marked_img is not None:
         b_buf = io.BytesIO()
         before_marked_img.convert("RGB").save(b_buf, format="JPEG", quality=85)
@@ -898,8 +898,8 @@ def build_legal_ptw_docx(
         p_img.alignment = WD_ALIGN_PARAGRAPH.CENTER
         p_img.add_run().add_picture(b_buf, width=Cm(15.5))
 
-    # ---- 4-1. 위험성 평가표(AI 분석) ----
-    _add_doc_heading(doc, "4-1. 위험성 평가표(AI 분석)")
+    # ---- 4-1. 위험성평가표(AI 분석) ----
+    _add_doc_heading(doc, "4-1. 위험성평가표(AI 분석)")
     hz_tbl = doc.add_table(rows=1 + len(active), cols=7)
     hz_tbl.alignment = WD_TABLE_ALIGNMENT.CENTER
     _set_table_borders(hz_tbl)
@@ -972,7 +972,7 @@ def build_legal_ptw_docx(
         doc,
         "※ 이 문서는 초안입니다. 유해·위험요인은 본 AI 모델이 사진에서 분석한 결과이고, 위험성 수준과 감소대책 후보는 "
         "코드가 정해진 규칙으로 고른 것입니다. 허용 가능 여부의 결정, 대책 선택과 실행, 근로자 참여는 관리자가 시행합니다."
-        "(사업장 위험성 평가에 관한 지침 제6조·제11조·제12조)",
+        "(사업장 위험성평가에 관한 지침 제6조·제11조·제12조)",
     )
     _add_doc_note(
         doc,
@@ -1048,7 +1048,7 @@ def render_sidebar_auth(branches: list[dict[str, Any]]) -> dict[str, Any]:
 
     mode = st.sidebar.radio(
         "접속 모드 선택",
-        ["👷 현장 작업자 모드", "🛡️ 지점 안전관리자 모드", "🏢 본사 통합 관제"],
+        ["👷 현장 근로자 모드", "🛡️ 사업소 안전관리자 모드", "🏢 본사 통합 관제"],
     )
 
     branch_names = [b["branch_name"] for b in branches]
@@ -1063,48 +1063,48 @@ def render_sidebar_auth(branches: list[dict[str, Any]]) -> dict[str, Any]:
         return {"mode": "HQ", "authenticated": False, "branch_name": None}
 
     if not branch_names:
-        st.sidebar.error("Supabase branches 테이블에 등록된 지점이 없습니다.")
+        st.sidebar.error("Supabase branches 테이블에 등록된 사업소가 없습니다.")
         return {"mode": "NONE", "authenticated": False, "branch_name": None}
 
-    # 1단계: Supabase DB에서 불러온 본부(사업부) 목록 자동 추출 (가나다순 정렬)
+    # 1단계: Supabase DB에서 불러온 본부 목록 자동 추출 (가나다순 정렬)
     hq_list = sorted(list({b.get("hq_name", "미분류") for b in branches if b.get("hq_name")}))
     selected_hq = st.sidebar.selectbox("1단계: 소속 본부 선택", hq_list, key="sidebar_hq")
 
-    # 2단계: 선택한 본부 소속 지점/발전소만 동적 필터링 (가나다순 정렬)
+    # 2단계: 선택한 본부 소속 사업소/발전소만 동적 필터링 (가나다순 정렬)
     hq_branches = sorted([
         b["branch_name"] for b in branches
         if b.get("hq_name") == selected_hq
     ])
 
-    selected_branch = st.sidebar.selectbox("2단계: 소속 지점 / 발전소 선택", hq_branches, key="sidebar_branch")
+    selected_branch = st.sidebar.selectbox("2단계: 소속 사업소 / 발전소 선택", hq_branches, key="sidebar_branch")
 
-    # 선택된 본부 + 지점 정보 매칭
+    # 선택된 본부 + 사업소 정보 매칭
     branch_info = next(
         b for b in branches
         if b.get("hq_name") == selected_hq and b["branch_name"] == selected_branch
     )
 
-    if mode == "👷 현장 작업자 모드":
+    if mode == "👷 현장 근로자 모드":
         pin = st.sidebar.text_input(f"[{selected_branch}] 근로자 공용 PIN", type="password")
         if pin == str(branch_info["worker_pin"]):
             st.sidebar.success(f"{selected_branch} 근로자 인증 완료")
             return {"mode": "WORKER", "authenticated": True, "branch_name": selected_branch, "branch_info": branch_info}
-        st.sidebar.caption("※ 지점 공용 PIN을 입력하면 점검을 시작할 수 있습니다.")
+        st.sidebar.caption("※ 사업소 공용 PIN을 입력하면 점검을 시작할 수 있습니다.")
         return {"mode": "WORKER", "authenticated": False, "branch_name": selected_branch}
 
     admin_pin = st.sidebar.text_input(f"[{selected_branch}] 안전관리자 전용 PIN", type="password")
     if admin_pin == str(branch_info["admin_pin"]):
         st.sidebar.success(f"{selected_branch} 안전관리자 인증 완료")
         return {"mode": "ADMIN", "authenticated": True, "branch_name": selected_branch, "branch_info": branch_info}
-    st.sidebar.caption("※ 해당 지점 안전관리자 전용 PIN이 필요합니다.")
+    st.sidebar.caption("※ 해당 사업소 안전관리자 전용 PIN이 필요합니다.")
     return {"mode": "ADMIN", "authenticated": False, "branch_name": selected_branch}
 
 
 # ==========================================
-# 화면 1: 현장 작업자 모드
+# 화면 1: 현장 근로자 모드
 # ==========================================
 def render_worker_view(branch_name: str) -> None:
-    st.title(f"👷 현장 작업자 모드 — [{branch_name}]")
+    st.title(f"👷 현장 근로자 모드 — [{branch_name}]")
     tab_new, tab_action = st.tabs(["📸 1~2단계: 신규 점검 등록", "✅ 3~4단계: 조치 후 AI 검증 & PTW 발급"])
 
     # --- 탭 1: 신규 점검 등록 ---
@@ -1136,8 +1136,8 @@ def render_worker_view(branch_name: str) -> None:
                 st.caption(f"수집된 GPS 좌표: {gps_coords}")
 
         c1, c2, c3 = st.columns(3)
-        worker_name = c1.text_input("점검 등록 작업자 성명", placeholder="예: 홍길동")
-        zone_code = c2.text_input("지점명 / 현장명", placeholder=f"예: {branch_name}-나주 25분구")
+        worker_name = c1.text_input("점검 등록 근로자 성명", placeholder="예: 홍길동")
+        zone_code = c2.text_input("사업소명 / 현장명", placeholder=f"예: {branch_name}-나주 25분구")
         work_type = c3.selectbox("공종(작업) 선택", WORK_TYPES)
 
         weight, basis = db.get_zone_weight_multiplier(branch_name, zone_code, work_type)
@@ -1151,7 +1151,7 @@ def render_worker_view(branch_name: str) -> None:
             st.image(before_img, caption="업로드된 개선 전 사진", width=450)
             if st.button("🤖 AI 1차 위험성평가 실행 및 중앙 DB 등록", type="primary", use_container_width=True):
                 if not zone_code.strip():
-                    st.warning("지점명 / 현장명을 먼저 입력해 주세요.")
+                    st.warning("사업소명 / 현장명을 먼저 입력해 주세요.")
                 else:
                     with st.spinner("Gemini AI가 유해·위험요인과 감소대책을 분석 중입니다..."):
                         hazards, tbm_list = analyze_initial_hazards(
@@ -1199,7 +1199,7 @@ def render_worker_view(branch_name: str) -> None:
             st.success(f"🎉 작업승인(PTW) 발급 완료! 승인번호: **{dl['ptw_id']}**")
             st.code(f"위변조 방지 해시(SHA-256): {dl['integrity_hash']}")
             st.download_button(
-                label="📥 현장 위험성 평가표 & PTW 워드문서(.docx) 다운로드",
+                label="📥 현장 위험성평가표 & PTW 워드문서(.docx) 다운로드",
                 data=dl["docx_bytes"],
                 file_name=dl["file_name"],
                 mime="application/vnd.openxmlformats-officedocument.wordprocessingml.document",
@@ -1278,7 +1278,7 @@ def render_worker_view(branch_name: str) -> None:
                     expanded=False,
                 ):
                     st.caption(
-                        "고객 사유지 적치물·노후 구조물 등 작업자가 임의로 치우거나 수리할 수 없는 항목을 체크하고 "
+                        "고객 사유지 적치물·노후 구조물 등 근로자가 임의로 치우거나 수리할 수 없는 항목을 체크하고 "
                         "대체 안전조치를 선택하면, 해당 항목은 사진상 제거 여부 대신 대체조치 이행으로 기록·통과됩니다. "
                         "(※ 고위험 '상' 등급은 반드시 안전조치 후 사진 검증이 필요합니다.)"
                     )
@@ -1379,7 +1379,7 @@ def render_worker_view(branch_name: str) -> None:
             sig_confirmed = False
             canvas_result = None
             if st_canvas is not None:
-                st.caption("대표 작업자 자필 서명")
+                st.caption("대표 근로자 자필 서명")
                 canvas_result = st_canvas(
                     fill_color="rgba(255, 255, 255, 0)",
                     stroke_width=3,
@@ -1429,7 +1429,7 @@ def render_worker_view(branch_name: str) -> None:
                     )
                     integrity_hash = hashlib.sha256(hash_payload.encode("utf-8")).hexdigest()
 
-                    with st.spinner("최종 PTW 기록을 중앙 DB에 보존하고 현장 위험성 평가표를 생성 중입니다..."):
+                    with st.spinner("최종 PTW 기록을 중앙 DB에 보존하고 현장 위험성평가표를 생성 중입니다..."):
                         before_marked = db.download_image_from_url(rec.get("before_marked_url", ""))
                         db_after_img = (
                             saved_after
@@ -1470,20 +1470,20 @@ def render_worker_view(branch_name: str) -> None:
                             "ptw_id": ptw_id,
                             "integrity_hash": integrity_hash,
                             "docx_bytes": docx_bytes,
-                            "file_name": f"현장_위험성_평가표_{eval_now.strftime('%Y%m%d_%H%M%S')}.docx",
+                            "file_name": f"현장_위험성평가표_{eval_now.strftime('%Y%m%d_%H%M%S')}.docx",
                         }
                     st.rerun()
 
 
 # ==========================================
-# 화면 2: 지점 안전관리자 모드 (1:1 지점 격리)
+# 화면 2: 사업소 안전관리자 모드 (1:1 사업소 격리)
 # ==========================================
 def render_admin_view(branch_name: str, branch_info: dict[str, Any]) -> None:
-    st.title(f"🛡️ 지점 안전관리자 모드 — [{branch_name}]")
+    st.title(f"🛡️ 사업소 안전관리자 모드 — [{branch_name}]")
     tab_review, tab_cleanup, tab_history, tab_settings = st.tabs([
         "🚨 검토 대기함 (오탐·점수 보정)",
         "🗑️ 진행 중 목록 정리(삭제)",
-        "📁 우리 지점 PTW 승인 이력",
+        "📁 우리 사업소 PTW 승인 이력",
         "⚙️ 담당자 인수인계 설정",
     ])
 
@@ -1499,7 +1499,7 @@ def render_admin_view(branch_name: str, branch_info: dict[str, Any]) -> None:
             st.success(f"현재 [{branch_name}]에 검토 대기 중인 고위험 점검 건이 없습니다.")
         else:
             opt_map = {
-                f"🟠 {r['zone_code']} | {r['work_type']} | 작업자: {r.get('worker_name') or '미입력'} ({r['created_at'][:16].replace('T', ' ')})": r
+                f"🟠 {r['zone_code']} | {r['work_type']} | 근로자: {r.get('worker_name') or '미입력'} ({r['created_at'][:16].replace('T', ' ')})": r
                 for r in pending
             }
             sel_key = st.selectbox("검토할 현장 점검 건을 선택하세요", list(opt_map.keys()))
@@ -1510,10 +1510,10 @@ def render_admin_view(branch_name: str, branch_info: dict[str, Any]) -> None:
                 if rec.get("before_marked_url"):
                     st.image(rec["before_marked_url"], caption="현장 마킹 사진 (1차 AI 판독)", use_container_width=True)
             with c_info:
-                st.markdown(f"**지점/현장:** {rec['branch_name']} / {rec['zone_code']}")
+                st.markdown(f"**사업소/현장:** {rec['branch_name']} / {rec['zone_code']}")
                 st.markdown(f"**공종:** {rec['work_type']}")
                 st.markdown(f"**위치:** {rec.get('address', '')} ({rec.get('gps_coords', '')})")
-                st.markdown(f"**작업자:** {rec.get('worker_name') or '미입력'}")
+                st.markdown(f"**근로자:** {rec.get('worker_name') or '미입력'}")
 
             st.markdown("---")
             st.markdown("### 🔧 항목별 오탐 제외 및 위험성 점수 보정 (구역 이력 DB 자동 학습)")
@@ -1570,7 +1570,7 @@ def render_admin_view(branch_name: str, branch_info: dict[str, Any]) -> None:
                             updated_hazards=updated_hazards,
                             updated_marked_img=new_marked,
                         )
-                        st.success("확정 완료! 피드백이 가중치 DB에 누적되었으며, 현장 작업자 화면이 '조치 가능' 상태로 전환되었습니다.")
+                        st.success("확정 완료! 피드백이 가중치 DB에 누적되었으며, 현장 근로자 화면이 '조치 가능' 상태로 전환되었습니다.")
                         st.rerun()
 
     # --- 탭 2: 진행 중 목록 정리(삭제) ---
@@ -1581,7 +1581,7 @@ def render_admin_view(branch_name: str, branch_info: dict[str, Any]) -> None:
             st.rerun()
 
         st.caption(
-            "작업자가 재평가를 진행해 중복으로 남은 '검토 대기' 및 '조치 가능' 건을 삭제할 수 있습니다. "
+            "근로자가 재평가를 진행해 중복으로 남은 '검토 대기' 및 '조치 가능' 건을 삭제할 수 있습니다. "
             "(※ 최종 승인 완료된 PTW 기록은 삭제 대상에서 제외됩니다.)"
         )
 
@@ -1599,7 +1599,7 @@ def render_admin_view(branch_name: str, branch_info: dict[str, Any]) -> None:
                         "상태": STATUS_LABELS.get(r["status"], r["status"]),
                         "현장명": r["zone_code"],
                         "공종": r["work_type"],
-                        "작업자": r.get("worker_name") or "미입력",
+                        "근로자": r.get("worker_name") or "미입력",
                         "등록시각": r["created_at"][:16].replace("T", " "),
                         "ID(앞 8자리)": r["id"][:8],
                     }
@@ -1657,7 +1657,7 @@ def render_admin_view(branch_name: str, branch_info: dict[str, Any]) -> None:
                     if deleted_cnt:
                         st.rerun()
 
-    # --- 탭 3: 우리 지점 승인 이력 ---
+    # --- 탭 3: 우리 사업소 승인 이력 ---
     with tab_history:
         st.subheader(f"📁 [{branch_name}] 최종 승인(PTW) 보존 이력")
         records = db.fetch_ptw_records(branch_name=branch_name)
@@ -1684,7 +1684,7 @@ def render_admin_view(branch_name: str, branch_info: dict[str, Any]) -> None:
         with st.form("handover_form"):
             m_name = st.text_input("안전관리자 성명", value=branch_info.get("manager_name") or "")
             m_email = st.text_input("알림 수신 이메일", value=branch_info.get("manager_email") or "", placeholder="예: safety@kepcomcs.co.kr")
-            m_webhook = st.text_input("지점 메신저 웹훅 URL (잔디/팀즈/슬랙)", value=branch_info.get("webhook_url") or "")
+            m_webhook = st.text_input("사업소 메신저 웹훅 URL (잔디/팀즈/슬랙)", value=branch_info.get("webhook_url") or "")
             m_pin = st.text_input("새 관리자 전용 PIN (변경 시에만 입력)", type="password")
             submitted = st.form_submit_button("💾 설정 저장", type="primary")
             if submitted:
@@ -1695,37 +1695,37 @@ def render_admin_view(branch_name: str, branch_info: dict[str, Any]) -> None:
                     webhook_url=m_webhook,
                     new_admin_pin=m_pin,
                 )
-                st.success("지점 안전관리자 정보가 성공적으로 업데이트되었습니다.")
+                st.success("사업소 안전관리자 정보가 성공적으로 업데이트되었습니다.")
 
 
 # ==========================================
-# 화면 3: 본사 통합 관제 모드 (전국 180개 지점)
+# 화면 3: 본사 통합 관제 모드 (전국 246개 사업소)
 # ==========================================
 def render_hq_view(branches: list[dict[str, Any]]) -> None:
-    st.title("🏢 본사 안전재난부 전국 지점 통합 관제")
+    st.title("🏢 본사 안전재난부 전국 사업소 통합 관제")
     all_insp = db.fetch_inspections_by_branch(branch_name=None, limit=200)
     all_ptw = db.fetch_ptw_records(branch_name=None, limit=200)
 
     c1, c2, c3, c4 = st.columns(4)
-    c1.metric("등록 지점 수", f"{len(branches)}개")
+    c1.metric("등록 사업소 수", f"{len(branches)}개")
     c2.metric("검토 대기(고위험)", sum(1 for r in all_insp if r["status"] == "PENDING_REVIEW"))
     c3.metric("조치 진행 중", sum(1 for r in all_insp if r["status"] == "READY_FOR_ACTION"))
     c4.metric("PTW 최종 승인", len(all_ptw))
 
     st.markdown("---")
     st.subheader("전국 실시간 점검 현황")
-    hq_filter = st.selectbox("지점 필터", ["전체"] + [b["branch_name"] for b in branches])
+    hq_filter = st.selectbox("사업소 필터", ["전체"] + [b["branch_name"] for b in branches])
     filtered = [r for r in all_insp if hq_filter == "전체" or r["branch_name"] == hq_filter]
 
     if filtered:
         st.dataframe(
             [
                 {
-                    "지점명": r["branch_name"],
+                    "사업소명": r["branch_name"],
                     "상태": STATUS_LABELS.get(r["status"], r["status"]),
                     "현장명": r["zone_code"],
                     "공종": r["work_type"],
-                    "작업자": r.get("worker_name") or "-",
+                    "근로자": r.get("worker_name") or "-",
                     "등록시각": r["created_at"][:19].replace("T", " "),
                 }
                 for r in filtered
@@ -1765,13 +1765,13 @@ def main() -> None:
             """,
             unsafe_allow_html=True,
         )
-        st.info("좌측 사이드바에서 접속 모드와 소속 지점을 선택하고 PIN 번호를 입력해 로그인하세요.")
+        st.info("좌측 사이드바에서 접속 모드와 소속 사업소을 선택하고 PIN 번호를 입력해 로그인하세요.")
         st.markdown(
             """
             **이용 안내:**
-            * **현장 작업자:** 좌측에서 소속 본부와 지점을 차례로 선택한 뒤 지점 공용 PIN을 입력하세요.
-            * **지점 안전관리자:** 지점 안전관리자 모드를 선택하고 전용 승인 PIN으로 로그인하세요.
-            * **PIN 분실 문의:** 각 지점 안전관리자 또는 본사 안전재난부
+            * **현장 근로자:** 좌측에서 소속 본부와 사업소을 차례로 선택한 뒤 사업소 공용 PIN을 입력하세요.
+            * **사업소 안전관리자:** 사업소 안전관리자 모드를 선택하고 전용 승인 PIN으로 로그인하세요.
+            * **PIN 분실 문의:** 각 사업소 안전관리자 또는 본사 안전재난부
             """
         )
         return
