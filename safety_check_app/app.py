@@ -1068,7 +1068,7 @@ def render_sidebar_auth(branches: list[dict[str, Any]]) -> dict[str, Any]:
 
     # 1단계: Supabase DB에서 불러온 본부(사업부) 목록 자동 추출 (가나다순 정렬)
     hq_list = sorted(list({b.get("hq_name", "미분류") for b in branches if b.get("hq_name")}))
-    selected_hq = st.sidebar.selectbox("1단계: 소속 본부(도서발전) 선택", hq_list, key="sidebar_hq")
+    selected_hq = st.sidebar.selectbox("1단계: 소속 본부 선택", hq_list, key="sidebar_hq")
 
     # 2단계: 선택한 본부 소속 지점/발전소만 동적 필터링 (가나다순 정렬)
     hq_branches = sorted([
@@ -1076,7 +1076,7 @@ def render_sidebar_auth(branches: list[dict[str, Any]]) -> dict[str, Any]:
         if b.get("hq_name") == selected_hq
     ])
 
-    selected_branch = st.sidebar.selectbox("2단계: 소속 사업소 / 발전소 선택", hq_branches, key="sidebar_branch")
+    selected_branch = st.sidebar.selectbox("2단계: 소속 지점 / 발전소 선택", hq_branches, key="sidebar_branch")
 
     # 선택된 본부 + 지점 정보 매칭
     branch_info = next(
