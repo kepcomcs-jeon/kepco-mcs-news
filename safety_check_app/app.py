@@ -774,7 +774,7 @@ def build_legal_ptw_docx(
         ("사업장", branch_display, "평가 일시", dt_full),
         ("평가 대상", target_text, "평가 종류", "□ 최초 □ 수시\n□ 정기 □ 상시"),
         ("평가 방법", photo_method, "평가 결과", f"{cnt_all}건, 상 {cnt_high}·중 {cnt_mid}·하 {cnt_low}"),
-        ("평가 책임자", "          (서명)", "참여 근로자", ""),
+        ("평가 책임자", "                         (서명)", "참여 근로자", ""),
     ]
     for r_idx, (k1, v1, k2, v2) in enumerate(meta_rows):
         _write_cell(meta_tbl.cell(r_idx, 0), k1, bold=True, align=WD_ALIGN_PARAGRAPH.CENTER, bg="EEF2F7")
@@ -962,7 +962,7 @@ def build_legal_ptw_docx(
         _write_cell(tbm_tbl.cell(0, c_idx), head, size=8.2, bold=True, align=WD_ALIGN_PARAGRAPH.CENTER, bg="EEF2F7")
 
     _write_cell(tbm_tbl.cell(1, 0), dt_full, size=8.2, align=WD_ALIGN_PARAGRAPH.CENTER)
-    _write_cell(tbm_tbl.cell(1, 1), "          (서명)", size=8.2, align=WD_ALIGN_PARAGRAPH.CENTER)
+    _write_cell(tbm_tbl.cell(1, 1), "                         (서명)", size=8.2, align=WD_ALIGN_PARAGRAPH.CENTER)
     c_tbm_sig = tbm_tbl.cell(1, 2)
     _write_cell(c_tbm_sig, f"{signer_display}  ", size=8.2, align=WD_ALIGN_PARAGRAPH.CENTER)
     _append_sig_image(c_tbm_sig.paragraphs[0], sig_png_bytes, width_cm=1.5)
