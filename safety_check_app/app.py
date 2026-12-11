@@ -1066,18 +1066,23 @@ def render_sidebar_auth(branches: list[dict[str, Any]]) -> dict[str, Any]:
         st.sidebar.error("Supabase branches 테이블에 등록된 지점이 없습니다.")
         return {"mode": "NONE", "authenticated": False, "branch_name": None}
 
-    # 1단계: 본부 선택
-    hq_list = get_hq_list()
-    selected_hq = st.sidebar.selectbox("1단계: 소속 본부 선택", hq_list, key="sidebar_hq")
+    # 1단계: Supabase DB에서 불러온 본부(사업부) 목록 자동 추출 (가나다순 정렬)
+    hq_list = sorted(list({b.get("hq_name", "미분류") for b in branches if b.get("hq_name")}))
+    selected_hq = st.sidebar.selectbox("1단계: 소속 본부(도서발전) 선택", hq_list, key="sidebar_hq")
 
-    # 2단계: 선택한 본부 소속이면서 Supabase에도 등록된 지점만 필터링 (오류 방지)
-    hq_branches = [b for b in get_branches_by_hq(selected_hq) if b in branch_names]
-    if not hq_branches:
-        st.sidebar.warning(f"[{selected_hq}]에 등록된 지점이 DB에 없습니다. 전체 목록에서 선택해 주세요.")
-        hq_branches = branch_names
+    # 2단계: 선택한 본부 소속 지점/발전소만 동적 필터링 (가나다순 정렬)
+    hq_branches = sorted([
+        b["branch_name"] for b in branches
+        if b.get("hq_name") == selected_hq
+    ])
 
-    selected_branch = st.sidebar.selectbox("2단계: 소속 지점 선택", hq_branches, key="sidebar_branch")
-    branch_info = next(b for b in branches if b["branch_name"] == selected_branch)
+    selected_branch = st.sidebar.selectbox("2단계: 소속 사업소 / 발전소 선택", hq_branches, key="sidebar_branch")
+
+    # 선택된 본부 + 지점 정보 매칭
+    branch_info = next(
+        b for b in branches
+        if b.get("hq_name") == selected_hq and b["branch_name"] == selected_branch
+    )
 
     if mode == "👷 현장 작업자 모드":
         pin = st.sidebar.text_input(f"[{selected_branch}] 근로자 공용 PIN", type="password")
