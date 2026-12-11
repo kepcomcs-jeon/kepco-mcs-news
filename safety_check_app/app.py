@@ -82,6 +82,13 @@ st.markdown(
         line-height: 1.4 !important;
         word-break: keep-all !important;
     }
+    /* 휴대폰 화면에 맞춰 업로드 사진 크기 자동 제한 */
+    [data-testid="stImage"] img {
+        max-width: 100% !important;
+        max-height: 280px !important;
+        width: auto !important;
+        object-fit: contain !important;
+    }
     </style>
     """,
     unsafe_allow_html=True,
@@ -896,7 +903,7 @@ def build_legal_ptw_docx(
         b_buf.seek(0)
         p_img = doc.add_paragraph()
         p_img.alignment = WD_ALIGN_PARAGRAPH.CENTER
-        p_img.add_run().add_picture(b_buf, width=Cm(15.5))
+        p_img.add_run().add_picture(b_buf, width=Cm(7.25))
 
     # ---- 4-1. 위험성평가표(AI 분석) ----
     _add_doc_heading(doc, "4-1. 위험성평가표(AI 분석)")
@@ -1024,7 +1031,7 @@ def build_legal_ptw_docx(
         a_buf.seek(0)
         p_after = doc.add_paragraph()
         p_after.alignment = WD_ALIGN_PARAGRAPH.CENTER
-        p_after.add_run().add_picture(a_buf, width=Cm(14.5))
+        p_after.add_run().add_picture(a_buf, width=Cm(7.25))
 
     out = io.BytesIO()
     doc.save(out)
