@@ -3,6 +3,7 @@ import time
 import html
 import re
 import json
+from difflib import SequenceMatcher
 from datetime import datetime, timezone, timedelta
 import requests
 from bs4 import BeautifulSoup
@@ -21,6 +22,7 @@ GEMINI_API_KEY = os.environ.get("GEMINI_API_KEY")
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 DB_FILE = os.path.join(BASE_DIR, "sent_links.txt")
+TITLE_DB_FILE = os.path.join(BASE_DIR, "sent_titles.txt")
 EXCEL_FILE = os.path.join(BASE_DIR, "한전MCS_뉴스모니터링_대장.xlsx")
 # ==========================================
 
@@ -57,6 +59,53 @@ def save_sent_link(link):
             f.write(link + "\n")
     except Exception as e:
         print(f"⚠️ 링크 저장 오류: {e}")
+
+def load_sent_titles():
+    if not os.path.exists(TITLE_DB_FILE) or os.path.isdir(TITLE_DB_FILE):
+        return []
+    try:
+        with open(TITLE_DB_FILE, "r", encoding="utf-8") as f:
+            # 최근 200건의 제목만 유지해 비교 속도 및 정확도 관리
+            return [line.strip() for line in f if line.strip()][-200:]
+    except Exception as e:
+        print(f"⚠️ 제목 파일 읽기 오류: {e}")
+        return []
+
+def save_sent_title(title):
+    try:
+        with open(TITLE_DB_FILE, "a", encoding="utf-8") as f:
+            f.write(clean_for_excel(title) + "\n")
+    except Exception as e:
+        print(f"⚠️ 제목 저장 오류: {e}")
+
+def normalize_title(title):
+    text = clean_for_excel(title)
+    text = re.sub(r"\[[^\]]*\]|\([^)]*\)", " ", text)  # [포토], (종합) 등 괄호 제거
+    text = re.sub(r"[^가-힣a-zA-Z0-9\s]", " ", text)
+    text = re.sub(r"\s+", " ", text).strip()
+    return text
+
+def is_duplicate_content(new_title, sent_titles):
+    norm_new = normalize_title(new_title)
+    new_words = set(w for w in norm_new.split() if len(w) >= 2 and w != KEYWORD)
+
+    for old_title in sent_titles:
+        norm_old = normalize_title(old_title)
+        if not norm_old:
+            continue
+
+        # 1) 문자열 전체 유사도 비교 (55% 이상이면 동일 기사)
+        if SequenceMatcher(None, norm_new, norm_old).ratio() >= 0.7:
+            return True
+
+        # 2) 핵심 단어 일치율 비교 (키워드 제외 2글자 이상 단어 50% 이상 일치)
+        old_words = set(w for w in norm_old.split() if len(w) >= 2 and w != KEYWORD)
+        if new_words and old_words:
+            overlap = len(new_words & old_words) / min(len(new_words), len(old_words))
+            if overlap >= 0.7:
+                return True
+
+    return False
 
 # 1. 네이버 뉴스 크롤링
 def fetch_naver_news(keyword):
@@ -234,7 +283,6 @@ def save_to_excel(article, sentiment, reason):
         else:
             wb = load_workbook(EXCEL_FILE)
             ws = wb.active
-            # 기존 엑셀 파일에 I열 헤더가 없으면 자동 추가
             if not ws.cell(row=1, column=9).value:
                 cell = ws.cell(row=1, column=9, value="AI 판단 근거")
                 cell.fill = header_fill
@@ -317,35 +365,48 @@ def main():
     
     print(f"🚀 [{KEYWORD}] 1회성 뉴스 클리핑 및 AI 논조 분석을 시작합니다...")
     sent_links = load_sent_links()
-    seen_titles = set()
+    sent_titles = load_sent_titles()
     
     naver_articles = fetch_naver_news(KEYWORD)
     daum_articles = fetch_daum_news(KEYWORD)
     
     all_articles = naver_articles + daum_articles
-    new_count = 0
+    alert_count = 0
+    dup_excel_count = 0
     
     for article in reversed(all_articles):
         link = article["link"]
         title = article["title"]
         
-        if link not in sent_links and title not in seen_titles:
-            sent_links.add(link)
-            seen_titles.add(title)
-            save_sent_link(link)
+        # 이미 처리한 동일 링크는 완전히 건너뜀
+        if link in sent_links:
+            continue
             
-            sentiment, reason = analyze_sentiment(title, article["summary"])
+        sent_links.add(link)
+        save_sent_link(link)
+        
+        sentiment, reason = analyze_sentiment(title, article["summary"])
+        
+        # 동일/유사 내용의 후속 기사인 경우: 알림 없이 엑셀만 기록
+        if is_duplicate_content(title, sent_titles):
+            save_to_excel(article, sentiment, f"[중복 기사 - 알림 생략] {reason}")
+            dup_excel_count += 1
+            print(f"📝 [중복 기사 - 엑셀만 기록] ({article['portal']}) {title}")
+        else:
+            # 첫 기사인 경우: 제목 기록 + 엑셀 기록 + 텔레그램 알림 전송
+            sent_titles.append(clean_for_excel(title))
+            save_sent_title(title)
             save_to_excel(article, sentiment, reason)
             
             success = send_telegram_alert(article, sentiment, reason)
             if success:
-                new_count += 1
+                alert_count += 1
                 print(f"✅ [전송 완료] ({article['portal']}) [{sentiment}] {title}")
             else:
                 print(f"📝 [대장 기록 완료 / 텔레그램 미전송] ({article['portal']}) {title}")
             time.sleep(1)
             
-    print(f"✨ 작업 완료! 신규 기사 {new_count}건 알림 전송 후 정상 종료합니다.")
+    print(f"✨ 작업 완료! 신규 알림 {alert_count}건 전송, 중복 기사 {dup_excel_count}건 엑셀 단독 기록 후 정상 종료합니다.")
 
 if __name__ == "__main__":
     main()
