@@ -1,0 +1,44 @@
+name: Keep Streamlit App Alive
+
+on:
+  schedule:
+    # UTC(세계표준시) 기준 -> 한국시간(KST) 오전 7시, 10시, 오후 1시, 4시, 7시 실행
+    - cron: '0 */3 * * *'
+  workflow_dispatch: # 수동 테스트 실행 버튼 활성화
+
+jobs:
+  keep-alive:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install Playwright
+        run: |
+          pip install playwright
+          playwright install chromium
+
+      - name: Open Streamlit App
+        env:
+          APP_URL: "https://kepcomcs-safety.streamlit.app"
+        run: |
+          python -c "
+          from playwright.sync_api import sync_playwright
+
+          with sync_playwright() as p:
+              browser = p.chromium.launch()
+              page = browser.new_page()
+              page.goto('$APP_URL', timeout=60000)
+              # WebSocket 연결 및 화면 로딩 대기 (15초)
+              page.wait_for_timeout(15000)
+
+              # 만약 이미 절전(Zzz) 화면이라면 깨우기 버튼 자동 클릭
+              wake_btn = page.locator('button:has-text(\"Yes, get this app back up\")')
+              if wake_btn.is_visible():
+                  wake_btn.click()
+                  page.wait_for_timeout(20000)
+
+              browser.close()
+          "
